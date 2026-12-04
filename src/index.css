@@ -7,13 +7,22 @@
 }
 
 html {
+  font-size: 15px;
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   overflow-x: hidden;
 }
 
+@media (max-width: 1439px) {
+  html {
+    font-size: 14px;
+  }
+}
+
 body {
   background-color: white;
+  font-size: 1rem;
+  line-height: 1.5;
   overflow-x: hidden;
   min-height: 100dvh;
 }
@@ -24,28 +33,31 @@ body {
   width: 100%;
 }
 
-/* Better touch targets for interactive elements */
-@media (max-width: 768px) {
-  button,
-  a,
-  input,
-  select,
-  textarea {
-    min-height: 44px;
-    font-size: 16px; /* Prevent iOS zoom on focus */
-  }
+/* Compatibility helpers for v4-style classes with Tailwind v3 CDN */
+.shadow-xs {
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
 
+.backdrop-blur-xs {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+/* Prevent iOS auto-zoom on text inputs without blowing up buttons/links */
+@media (max-width: 768px) and (pointer: coarse) {
   input[type="text"],
   input[type="email"],
   input[type="tel"],
   input[type="password"],
   input[type="number"],
   input[type="date"],
-  textarea,
-  select {
-    font-size: 16px !important; /* Prevent iOS zoom on input focus */
+  input[type="search"],
+  textarea {
+    font-size: 16px;
   }
+}
 
+@media (max-width: 768px) {
   /* Smoother scrolling containers */
   .overflow-x-auto {
     -webkit-overflow-scrolling: touch;

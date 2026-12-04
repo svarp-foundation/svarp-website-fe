@@ -125,9 +125,9 @@ export default function AdminApplications() {
                 </div>
 
                 <div className="mt-2 flex flex-wrap gap-1">
-                  {app.employment_type && (
+                  {(app.employment_type || app.job?.job_type) && (
                     <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
-                      {app.employment_type}
+                      {app.employment_type || app.job?.job_type}
                     </span>
                   )}
                   {app.base_location && (
@@ -248,7 +248,7 @@ export default function AdminApplications() {
               <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-100">
                 <div className="text-[10px] font-bold text-slate-400 uppercase">Employment Type</div>
                 <div className="font-semibold text-primary mt-0.5">
-                  {selectedApp.employment_type || "—"}
+                  {selectedApp.employment_type || selectedApp.job?.job_type || "—"}
                 </div>
               </div>
               <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-100 sm:col-span-2">

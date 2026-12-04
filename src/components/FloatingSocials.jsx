@@ -84,7 +84,7 @@ export default function FloatingSocials() {
       aria-label="Social Media Links"
       className={`fixed ${
         isRtl ? "right-0" : "left-0"
-      } top-1/2 -translate-y-1/2 z-40 flex flex-col gap-1.5 transition-all duration-300 pointer-events-auto`}
+      } top-1/2 -translate-y-1/2 z-40 hidden md:flex flex-col gap-1.5 transition-all duration-300 pointer-events-auto`}
     >
       {socialChannels.map((social) => (
         <a

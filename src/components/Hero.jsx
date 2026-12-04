@@ -118,7 +118,7 @@ export default function Hero() {
       {/* Dark Ambient Overlay */}
       <div className="absolute inset-0 bg-gradient-to-br from-black/50 via-black/15 to-black/50 z-0" />
 
-      <div className="relative z-10 w-full pt-20 sm:pt-0">
+      <div className="relative z-10 w-full pt-24 pb-12 sm:py-24">
         <div className="max-w-6xl mx-auto px-5 sm:px-6">
           <div
             className="
@@ -126,12 +126,12 @@ export default function Hero() {
               mx-auto md:mx-0
               rounded-3xl 
               bg-black/45 backdrop-blur-sm sm:backdrop-blur-md border border-white/10
-              p-6 sm:p-8 md:p-12 
+              p-6 sm:p-8 md:p-10 
               shadow-2xl
               text-center md:text-left
             "
           >
-            <h1 className="text-[1.75rem] leading-snug sm:text-4xl md:text-6xl font-semibold text-white">
+            <h1 className="text-2xl leading-snug sm:text-4xl md:text-5xl font-semibold text-white">
               Building safer, smarter
               <br />
               <span className="bg-gradient-to-r from-accent to-emerald-300 bg-clip-text text-transparent">
@@ -139,11 +139,11 @@ export default function Hero() {
               </span>
             </h1>
 
-            <p className="mt-4 sm:mt-6 text-sm sm:text-lg md:text-xl text-gray-200 max-w-xl mx-auto md:mx-0 leading-relaxed">
+            <p className="mt-4 sm:mt-5 text-sm sm:text-base md:text-lg text-gray-200 max-w-xl mx-auto md:mx-0 leading-relaxed">
               {t("hero.description")}
             </p>
 
-            <p className="mt-4 sm:mt-6 text-accent font-script text-lg sm:text-3xl">
+            <p className="mt-4 sm:mt-5 text-accent font-script text-lg sm:text-2xl">
               Safety • Sustainability • Social Impact
             </p>
 

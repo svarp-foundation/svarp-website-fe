@@ -179,7 +179,7 @@ const AdminLayout = () => {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 min-w-0 ml-52 p-6 max-w-7xl max-md:ml-0 max-md:p-4 max-md:pt-20 w-full">
+      <main className="flex-1 min-w-0 ml-52 p-5 max-w-7xl max-md:ml-0 max-md:p-4 max-md:pt-20">
         <Outlet />
       </main>
     </div>

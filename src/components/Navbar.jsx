@@ -81,28 +81,28 @@ export default function Navbar() {
   return (
     <nav className="fixed top-0 left-0 right-0 z-50">
       <div className="bg-black/60 backdrop-blur-xl border-b border-white/10 shadow-2xl">
-        <div className="w-full max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+        <div className="w-full max-w-7xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
           {/* Logo */}
           <NavLink
             to="/"
-            className="flex items-center text-lg font-bold tracking-tight text-white gap-3 group"
+            className="flex items-center text-base font-bold tracking-tight text-white gap-2.5 group shrink-0"
           >
             <div className="relative">
               <img
                 src="/company/svarp-logo.webp"
                 alt="SVARP Global"
-                className="h-12 max-md:h-10 w-auto object-contain transition-transform duration-500 group-hover:scale-110"
+                className="h-9 sm:h-10 w-auto object-contain transition-transform duration-500 group-hover:scale-110"
               />
               <div className="absolute inset-0 bg-accent/20 blur-xl rounded-full -z-10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
             </div>
             <div className="flex gap-1">
-              <span className="text-xl tracking-wider">SVARP</span>
-              <span className="text-xl tracking-wider text-accent">GLOBAL</span>
+              <span className="text-base sm:text-lg tracking-wider">SVARP</span>
+              <span className="text-base sm:text-lg tracking-wider text-accent">GLOBAL</span>
             </div>
           </NavLink>
 
           {/* Desktop Menu */}
-          <div className="hidden lg:flex items-center gap-3 xl:gap-6 text-[11px] xl:text-[12px] font-semibold uppercase tracking-wider text-white">
+          <div className="hidden lg:flex items-center gap-3 xl:gap-5 text-[11px] xl:text-xs font-semibold uppercase tracking-wider text-white">
             {menuItems.map((item) => (
               item.submenu ? (
                 <div key={item.name} className="relative group py-2">
@@ -283,7 +283,7 @@ export default function Navbar() {
       </div>
 
       {/* Mobile Menu */}
-      <div className={`lg:hidden fixed inset-x-0 top-[64px] sm:top-[72px] bottom-0 bg-zinc-950/95 backdrop-blur-2xl border-t border-white/10 transition-all duration-500 overflow-hidden ${open ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"}`}>
+      <div className={`lg:hidden fixed inset-x-0 top-[57px] sm:top-[61px] bottom-0 bg-zinc-950/95 backdrop-blur-2xl border-t border-white/10 transition-all duration-500 overflow-hidden ${open ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"}`}>
         <div className="px-4 py-4 space-y-3 text-white overflow-y-auto h-full pb-[env(safe-area-inset-bottom,20px)]">
           {menuItems.map((item) => (
             <div key={item.name} className="border-b border-white/5 last:border-0 pb-1">
