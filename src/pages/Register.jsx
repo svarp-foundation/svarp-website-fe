@@ -5,29 +5,72 @@ import { useTranslation } from "react-i18next";
 import { background } from "../assets/assets";
 
 const Register = () => {
+  const [step, setStep] = useState(1); // 1: Email & Password, 2: OTP Verification
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [otpMessage, setOtpMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const { register } = useAuth();
+  const { register, sendOtp } = useAuth();
   const navigate = useNavigate();
   const { t } = useTranslation();
 
-  const handleSubmit = async (e) => {
+  const handleRequestOtp = async (e) => {
     e.preventDefault();
     setError("");
+    setOtpMessage("");
 
     if (password !== confirmPassword) {
       setError(t("register.passwordMismatch"));
       return;
     }
+    if (password.length < 6) {
+      setError(t("register.passwordMinLength"));
+      return;
+    }
 
     setLoading(true);
     try {
-      await register(email, password);
+      await sendOtp(email.trim(), "signup");
+      setStep(2);
+      setOtpMessage(t("register.otpSentMessage", { email: email.trim() }));
+    } catch (err) {
+      setError(err.message || t("register.registerError"));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResendOtp = async () => {
+    setError("");
+    setOtpMessage("");
+    setLoading(true);
+    try {
+      await sendOtp(email.trim(), "signup");
+      setOtpMessage(t("register.otpResentMessage", { email: email.trim() }));
+    } catch (err) {
+      setError(err.message || t("register.registerError"));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (!otpCode.trim()) {
+      setError("Please enter the 6-digit verification code.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      await register(email.trim(), password, "consumer", otpCode.trim());
       navigate("/");
     } catch (err) {
       setError(err.message || t("register.registerError"));
@@ -82,7 +125,25 @@ const Register = () => {
             </p>
           </div>
 
-          <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
+          {/* Step Indicator */}
+          <div className="flex items-center justify-center lg:justify-start gap-2 text-xs font-semibold">
+            <span className={step === 1 ? "text-accent" : "text-emerald-400"}>
+              {t("register.stepDetails")}
+            </span>
+            <span className="text-zinc-600">→</span>
+            <span className={step === 2 ? "text-accent" : "text-zinc-500"}>
+              {t("register.stepOtp")}
+            </span>
+          </div>
+
+          {otpMessage && (
+            <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs px-4 py-3 rounded-xl text-center font-medium">
+              {otpMessage}
+            </div>
+          )}
+
+          {step === 1 ? (
+          <form className="mt-6 space-y-5" onSubmit={handleRequestOtp}>
             {/* Email field */}
             <div className="space-y-1 text-left">
               <label htmlFor="email" className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider">
@@ -202,17 +263,7 @@ const Register = () => {
                 disabled={loading}
                 className="w-full flex justify-center items-center py-3 px-4 bg-accent text-primary text-sm font-bold rounded-xl hover:scale-[1.02] active:scale-95 transition-all duration-200 shadow-lg shadow-accent/20 disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {loading ? (
-                  <>
-                    <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                    </svg>
-                    {t("register.creating")}
-                  </>
-                ) : (
-                  t("register.createAccount")
-                )}
+                {loading ? t("register.sendingOtp") : t("register.sendVerificationCode")}
               </button>
             </div>
             
@@ -228,6 +279,63 @@ const Register = () => {
               </p>
             </div>
           </form>
+          ) : (
+          <form className="mt-6 space-y-5" onSubmit={handleSubmit}>
+            <div className="space-y-1 text-left">
+              <label htmlFor="register-otp-code" className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+                {t("register.otpLabel")}
+              </label>
+              <input
+                id="register-otp-code"
+                type="text"
+                maxLength={6}
+                inputMode="numeric"
+                required
+                className="block w-full px-4 py-3 bg-zinc-950/60 border border-white/10 rounded-xl text-white placeholder-zinc-500 text-center font-bold tracking-[0.3em] text-base focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition duration-200"
+                placeholder="123456"
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value)}
+              />
+            </div>
+
+            {error && (
+              <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-xs px-4 py-3 rounded-xl text-center font-medium">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full flex justify-center items-center py-3 px-4 bg-accent text-primary text-sm font-bold rounded-xl hover:scale-[1.02] active:scale-95 transition-all duration-200 shadow-lg shadow-accent/20 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {loading ? t("register.creating") : t("register.verifyAndCreate")}
+            </button>
+
+            <div className="flex justify-between items-center text-xs pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setStep(1);
+                  setOtpCode("");
+                  setOtpMessage("");
+                  setError("");
+                }}
+                className="text-zinc-400 hover:text-white transition"
+              >
+                {t("register.backToDetails")}
+              </button>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={handleResendOtp}
+                className="font-semibold text-accent hover:text-emerald-400 transition disabled:opacity-50"
+              >
+                {t("register.resendCode")}
+              </button>
+            </div>
+          </form>
+          )}
         </div>
       </div>
     </div>

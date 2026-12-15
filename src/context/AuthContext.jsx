@@ -76,7 +76,51 @@ export const AuthProvider = ({ children }) => {
     // User will be fetched by useEffect
   };
 
-  const register = async (email, password, role = "consumer") => {
+  const sendOtp = async (email, purpose = "login") => {
+    const response = await fetch(
+      `${import.meta.env.VITE_API_BASE_URL}/auth/otp/send`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, purpose }),
+      },
+    );
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.detail || "Failed to send verification code");
+    }
+
+    return await response.json();
+  };
+
+  const verifyOtp = async (email, otpCode, purpose = "login") => {
+    const response = await fetch(
+      `${import.meta.env.VITE_API_BASE_URL}/auth/otp/verify`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, otp_code: otpCode, purpose }),
+      },
+    );
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.detail || "Invalid or expired OTP code");
+    }
+
+    const data = await response.json();
+    const accessToken = data.access_token;
+    localStorage.setItem("token", accessToken);
+    setToken(accessToken);
+    return await fetchUser(accessToken);
+  };
+
+  const register = async (email, password, role = "consumer", otpCode = null) => {
     const response = await fetch(
       `${import.meta.env.VITE_API_BASE_URL}/auth/register`,
       {
@@ -84,7 +128,7 @@ export const AuthProvider = ({ children }) => {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ email, password, role }),
+        body: JSON.stringify({ email, password, role, otp_code: otpCode }),
       },
     );
 
@@ -108,6 +152,8 @@ export const AuthProvider = ({ children }) => {
     token,
     login,
     loginWithToken,
+    sendOtp,
+    verifyOtp,
     register,
     logout,
     isLoading,

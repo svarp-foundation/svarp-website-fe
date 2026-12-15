@@ -5,12 +5,16 @@ import { useTranslation } from "react-i18next";
 import { background } from "../assets/assets";
 
 const Login = () => {
+  const [authMode, setAuthMode] = useState("password"); // "password" | "otp"
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpMessage, setOtpMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const { login } = useAuth();
+  const { login, sendOtp, verifyOtp } = useAuth();
   const navigate = useNavigate();
   const { t } = useTranslation();
 
@@ -23,6 +27,44 @@ const Login = () => {
       navigate("/");
     } catch (err) {
       setError(err.message || t("login.invalidCredentials"));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSendOtp = async (e) => {
+    e.preventDefault();
+    if (!email.trim()) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    setError("");
+    setOtpMessage("");
+    setLoading(true);
+    try {
+      await sendOtp(email.trim(), "login");
+      setOtpSent(true);
+      setOtpMessage(t("login.otpSentMessage", { email: email.trim() }));
+    } catch (err) {
+      setError(err.message || "Failed to send OTP code");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    if (!otpCode.trim()) {
+      setError("Please enter the 6-digit verification code.");
+      return;
+    }
+    setError("");
+    setLoading(true);
+    try {
+      await verifyOtp(email.trim(), otpCode.trim(), "login");
+      navigate("/");
+    } catch (err) {
+      setError(err.message || "Invalid or expired OTP code");
     } finally {
       setLoading(false);
     }
@@ -74,7 +116,48 @@ const Login = () => {
             </p>
           </div>
 
-          <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
+          {/* Auth Mode Toggle */}
+          <div className="grid grid-cols-2 gap-1 p-1 bg-zinc-950/70 border border-white/10 rounded-xl text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode("password");
+                setError("");
+                setOtpMessage("");
+              }}
+              className={`py-2.5 rounded-lg transition-all ${
+                authMode === "password"
+                  ? "bg-accent text-primary font-bold shadow"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              {t("login.passwordTab")}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAuthMode("otp");
+                setError("");
+                setOtpMessage("");
+              }}
+              className={`py-2.5 rounded-lg transition-all ${
+                authMode === "otp"
+                  ? "bg-accent text-primary font-bold shadow"
+                  : "text-zinc-400 hover:text-white"
+              }`}
+            >
+              {t("login.otpTab")}
+            </button>
+          </div>
+
+          {otpMessage && (
+            <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs px-4 py-3 rounded-xl text-center font-medium">
+              {otpMessage}
+            </div>
+          )}
+
+          {authMode === "password" ? (
+          <form className="mt-6 space-y-5" onSubmit={handleSubmit}>
             {/* Email field */}
             <div className="space-y-1 text-left">
               <label htmlFor="email" className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider">
@@ -181,6 +264,107 @@ const Login = () => {
               </p>
             </div>
           </form>
+          ) : !otpSent ? (
+          <form className="mt-6 space-y-5" onSubmit={handleSendOtp}>
+            <div className="space-y-1 text-left">
+              <label htmlFor="otp-email" className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+                {t("login.otpEmailLabel")}
+              </label>
+              <input
+                id="otp-email"
+                type="email"
+                autoComplete="email"
+                required
+                className="block w-full px-4 py-3 bg-zinc-950/60 border border-white/10 rounded-xl text-white placeholder-zinc-500 text-sm focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition duration-200"
+                placeholder={t("login.emailPlaceholder")}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+
+            {error && (
+              <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-xs px-4 py-3 rounded-xl text-center font-medium">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full flex justify-center items-center py-3 px-4 bg-accent text-primary text-sm font-bold rounded-xl hover:scale-[1.02] active:scale-95 transition-all duration-200 shadow-lg shadow-accent/20 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {loading ? t("login.sendingOtp") : t("login.sendOtp")}
+            </button>
+
+            <div className="text-center pt-2">
+              <p className="text-sm text-zinc-400">
+                {t("login.noAccount")}{" "}
+                <Link
+                  to="/register"
+                  className="font-semibold text-accent hover:text-emerald-400 transition duration-150"
+                >
+                  {t("login.createOne")}
+                </Link>
+              </p>
+            </div>
+          </form>
+          ) : (
+          <form className="mt-6 space-y-5" onSubmit={handleVerifyOtp}>
+            <div className="space-y-1 text-left">
+              <label htmlFor="login-otp-code" className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider">
+                {t("login.otpLabel")}
+              </label>
+              <input
+                id="login-otp-code"
+                type="text"
+                maxLength={6}
+                inputMode="numeric"
+                required
+                className="block w-full px-4 py-3 bg-zinc-950/60 border border-white/10 rounded-xl text-white placeholder-zinc-500 text-center font-bold tracking-[0.3em] text-base focus:outline-none focus:ring-2 focus:ring-accent focus:border-accent transition duration-200"
+                placeholder="123456"
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value)}
+              />
+            </div>
+
+            {error && (
+              <div className="bg-red-500/10 border border-red-500/20 text-red-400 text-xs px-4 py-3 rounded-xl text-center font-medium">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full flex justify-center items-center py-3 px-4 bg-accent text-primary text-sm font-bold rounded-xl hover:scale-[1.02] active:scale-95 transition-all duration-200 shadow-lg shadow-accent/20 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {loading ? t("login.verifyingOtp") : t("login.verifyAndSignIn")}
+            </button>
+
+            <div className="flex justify-between items-center text-xs pt-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setOtpSent(false);
+                  setOtpCode("");
+                  setOtpMessage("");
+                  setError("");
+                }}
+                className="text-zinc-400 hover:text-white transition"
+              >
+                {t("login.changeEmail")}
+              </button>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={handleSendOtp}
+                className="font-semibold text-accent hover:text-emerald-400 transition disabled:opacity-50"
+              >
+                {t("login.resendCode")}
+              </button>
+            </div>
+          </form>
+          )}
         </div>
       </div>
     </div>
