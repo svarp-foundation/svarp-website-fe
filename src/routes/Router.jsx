@@ -36,6 +36,7 @@ import AdminMemberships from "../pages/admin/AdminMemberships";
 import AdminVerifications from "../pages/admin/AdminVerifications";
 import AdminJobs from "../pages/admin/AdminJobs";
 import AdminApplications from "../pages/admin/AdminApplications";
+import AdminContactMessages from "../pages/admin/AdminContactMessages";
 
 export default function Router() {
   return (
@@ -79,6 +80,7 @@ export default function Router() {
         <Route path="verifications" element={<AdminVerifications />} />
         <Route path="jobs" element={<AdminJobs />} />
         <Route path="applications" element={<AdminApplications />} />
+        <Route path="contact-messages" element={<AdminContactMessages />} />
       </Route>
 
       <Route path="*" element={<NotFound />} />
