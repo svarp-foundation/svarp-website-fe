@@ -12,6 +12,7 @@ const AdminDashboard = () => {
   const [recentMessages, setRecentMessages] = useState([]);
   const [plans, setPlans] = useState([]);
   const [pendingVerifications, setPendingVerifications] = useState([]);
+  const [pendingEmpanelments, setPendingEmpanelments] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
@@ -49,7 +50,7 @@ const AdminDashboard = () => {
       }
       try {
         const headers = { Authorization: `Bearer ${token}` };
-        const [statsRes, usersRes, paymentsRes, plansRes, verifRes, msgRes] =
+        const [statsRes, usersRes, paymentsRes, plansRes, verifRes, msgRes, empRes] =
           await Promise.all([
             fetch(`${API_URL}/admin/stats`, { headers }),
             fetch(`${API_URL}/admin/users?limit=5`, { headers }),
@@ -57,6 +58,7 @@ const AdminDashboard = () => {
             fetch(`${API_URL}/memberships/`),
             fetch(`${API_URL}/admin/verifications`, { headers }),
             fetch(`${API_URL}/admin/contact-messages?limit=5`, { headers }),
+            fetch(`${API_URL}/empanelment/admin/applications?status=pending`, { headers }),
           ]);
 
         if (statsRes.ok) setStats(await statsRes.json());
@@ -64,6 +66,7 @@ const AdminDashboard = () => {
         if (paymentsRes.ok) setRecentPayments(await paymentsRes.json());
         if (verifRes.ok) setPendingVerifications(await verifRes.json());
         if (msgRes.ok) setRecentMessages(await msgRes.json());
+        if (empRes.ok) setPendingEmpanelments(await empRes.json());
 
         if (plansRes.ok) {
           const plansData = await plansRes.json();
@@ -394,6 +397,26 @@ const AdminDashboard = () => {
         </svg>
       ),
     },
+    {
+      label: "Pending Empanelments",
+      value: pendingEmpanelments.length,
+      sub:
+        pendingEmpanelments.length > 0
+          ? "Awaiting panel approval"
+          : "Initiate link or review",
+      to: "/admin/empanelment",
+      badge: pendingEmpanelments.length > 0 ? "Review" : "Open",
+      alert: pendingEmpanelments.length > 0,
+      tone:
+        pendingEmpanelments.length > 0
+          ? "bg-amber-50 text-amber-700 border-amber-200"
+          : "bg-slate-100 text-slate-600 border-slate-200",
+      icon: (
+        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+        </svg>
+      ),
+    },
   ];
 
   return (
@@ -458,7 +481,7 @@ const AdminDashboard = () => {
 
       {/* KPI Overview Section */}
       <section aria-label="Key metrics">
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3 sm:gap-4">
           {statCards.map((card) => (
             <Link
               key={card.label}

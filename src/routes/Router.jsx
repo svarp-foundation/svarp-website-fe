@@ -37,6 +37,8 @@ import AdminVerifications from "../pages/admin/AdminVerifications";
 import AdminJobs from "../pages/admin/AdminJobs";
 import AdminApplications from "../pages/admin/AdminApplications";
 import AdminContactMessages from "../pages/admin/AdminContactMessages";
+import AdminEmpanelment from "../pages/admin/AdminEmpanelment";
+import EmpanelmentForm from "../pages/EmpanelmentForm";
 
 export default function Router() {
   return (
@@ -70,6 +72,9 @@ export default function Router() {
         <Route path="/global-academy/verify/:certificateCode" element={<VerifyCertificate />} />
       </Route>
 
+      {/* Public Empanelment Link Route */}
+      <Route path="/empanelment/:token" element={<EmpanelmentForm />} />
+
       {/* Admin Routes */}
       <Route path="/admin/login" element={<AdminLogin />} />
       <Route path="/admin" element={<AdminLayout />}>
@@ -80,6 +85,7 @@ export default function Router() {
         <Route path="verifications" element={<AdminVerifications />} />
         <Route path="jobs" element={<AdminJobs />} />
         <Route path="applications" element={<AdminApplications />} />
+        <Route path="empanelment" element={<AdminEmpanelment />} />
         <Route path="contact-messages" element={<AdminContactMessages />} />
       </Route>
 
